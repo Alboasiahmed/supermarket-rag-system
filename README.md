@@ -1,0 +1,16 @@
+# Grocery Shopping Assistant
+
+## The problem
+
+Shoppers often want to check something before visiting a grocery store: is it in stock, what does it cost, what can I use instead? Finding out usually means calling or going in, and staff end up answering the same questions again and again.
+
+A normal search box doesn't help much. The same item can go by different names (toor dal, arhar dal, split pigeon peas), people misspell things, and product names in a store's system are often abbreviated or written in capitals. Someone asking "what do I need to make dal?" gets nothing at all.
+
+## What I'm building
+
+A chatbot that answers these questions in plain English. It uses retrieval-augmented generation (RAG): it searches the product catalogue first, then writes an answer using only what it found. If something isn't there, it should say so instead of making it up.
+
+I'm also building tests that score how often it finds the right products and gives accurate answers, so I can tell whether a change actually improves it.
+
+It's still early, so there isn't much to try yet. The product data is made up and doesn't reflect any real store's stock or prices.
+
