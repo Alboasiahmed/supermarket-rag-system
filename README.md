@@ -12,5 +12,5 @@ A chatbot that answers these questions in plain English. It uses retrieval-augme
 
 I'm also building tests that score how often it finds the right products and gives accurate answers, so I can tell whether a change actually improves it.
 
-It's still early, so there isn't much to try yet. The product data is made up and doesn't reflect any real store's stock or prices.
+It's still early, so there isn't much to try yet. It uses stock data from a real grocery store, which isn't included in this repository.
 
