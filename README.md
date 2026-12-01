@@ -2,7 +2,7 @@
 
 ## The problem
 
-Shoppers often want to check something before visiting a grocery store: is it in stock, what does it cost, what can I use instead? Finding out usually means calling or going in, and staff end up answering the same questions again and again.
+Shoppers often want to check something before visiting a grocery store: do they sell it, what does it cost, what can I use instead? Finding out usually means calling or going in, and staff end up answering the same questions again and again.
 
 A normal search box doesn't help much. The same item can go by different names (toor dal, arhar dal, split pigeon peas), people misspell things, and product names in a store's system are often abbreviated or written in capitals. Someone asking "what do I need to make dal?" gets nothing at all.
 
