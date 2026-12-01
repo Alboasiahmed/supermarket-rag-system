@@ -27,7 +27,14 @@ def clean_stock(rows):
             skipped += 1
             continue
 
-        price_cents = round(float(price) * 100)
+        try:
+            price_cents = round(float(price) * 100)
+        except ValueError:
+            skipped += 1
+            continue
+        if price_cents == 0:
+            skipped += 1
+            continue
         products.append({"barcode": barcode, "name": name, "price_cents": price_cents})
     return products, skipped
 
