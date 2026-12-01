@@ -23,7 +23,7 @@ def clean_stock(rows):
         name = row["Description"].strip()
         price = row["Sell"].strip()
 
-        if row["Inactive"] == "1" or barcode == "" or name == "" or price == "":
+        if row["Inactive"].strip() == "1" or barcode == "" or name == "" or price == "":
             skipped += 1
             continue
 
