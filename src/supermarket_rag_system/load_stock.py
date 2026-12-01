@@ -40,10 +40,11 @@ def clean_stock(rows):
 
 
 def write_products(products, path):
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("barcode\tname\tprice_cents\n")
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f, delimiter="\t")
+        writer.writerow(["barcode", "name", "price_cents"])
         for p in products:
-            f.write(f"{p['barcode']}\t{p['name']}\t{p['price_cents']}\n")
+            writer.writerow([p["barcode"], p["name"], p["price_cents"]])
 
 
 if __name__ == "__main__":
