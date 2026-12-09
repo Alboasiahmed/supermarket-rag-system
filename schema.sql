@@ -6,3 +6,6 @@ CREATE TABLE IF NOT EXISTS products (
     price_cents INTEGER NOT NULL CHECK (price_cents > 0),
     active      BOOLEAN NOT NULL DEFAULT TRUE
 );
+
+ALTER TABLE products
+ADD COLUMN IF NOT EXISTS embedding vector(384);
