@@ -14,3 +14,11 @@ I'm also building tests that score how often it finds the right products and giv
 
 It's still early, so there isn't much to try yet. It uses stock data from a real grocery store, which isn't included in this repository.
 
+## Results so far
+
+Before trying to improve anything, I wanted to know how well plain search by meaning does. I test it on 34 questions, including Hindi names, typos and recipes.
+
+Right now it scores 0.636 on recall@5, which means it finds about 64% of the right products it could fit in its top 5. Its MRR is 0.627. That measures how high the first right product shows up, and 1.0 would mean it's always at the top.
+
+I haven't scored questions about things the store doesn't sell yet, and I've kept another 20 questions aside for a final check.
+
