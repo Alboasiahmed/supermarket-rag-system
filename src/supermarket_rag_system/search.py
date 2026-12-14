@@ -8,7 +8,7 @@ from supermarket_rag_system.db import connect
 def search(conn, model, question):
     question_embedding = model.encode(question)
     question_embedding = question_embedding.tolist()
-    results = conn.execute("""SELECT name, price_cents, embedding <=> %s::vector AS distance
+    results = conn.execute("""SELECT barcode, name, price_cents, embedding <=> %s::vector AS distance
                                 FROM products WHERE active
                                 ORDER BY distance
                                 LIMIT 5""",(question_embedding,)).fetchall()
@@ -26,7 +26,7 @@ if __name__ == "__main__":
         model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
         results = search(conn, model, question)
 
-    for name, price_cents, distance in results:
+    for barcode, name, price_cents, distance in results:
         print(f"{name}  ${price_cents / 100:.2f}  (distance {distance:.3f})")
 
 
