@@ -2,6 +2,7 @@ import sys
 
 from supermarket_rag_system.db import connect
 
+
 def keyword_search(conn, question):
     results = conn.execute("""SELECT barcode, name, price_cents, ts_rank(to_tsvector('english', name),
                                 plainto_tsquery('english', %s)) AS score
