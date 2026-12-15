@@ -10,13 +10,23 @@ def keyword_search(conn, question):
                                 LIMIT 5""",(question, question)).fetchall()
     return results
 
+def typo_search(conn, question):
+    results = conn.execute("""SELECT barcode, name, price_cents, strict_word_similarity(%s, name) AS score
+                                FROM products
+                                WHERE active AND strict_word_similarity(%s, name) > 0.3
+                                ORDER BY score DESC, barcode
+                                LIMIT 5""", (question, question)).fetchall()
+    return results
+
+def print_results(title, results):
+    print(f"--- {title}: {len(results)} found ---")
+    for barcode, name, price_cents, score in results:
+        print(f"{name}  ${price_cents / 100:.2f}  (score {score:.3f})")
+
 
 if __name__ == "__main__":
     question = sys.argv[1]
 
     with connect() as conn:
-        results = keyword_search(conn, question)
-
-    for barcode, name, price_cents, score in results:
-        print(f"{name}  ${price_cents / 100:.2f}  (score {score:.3f})")
-    print(f"{len(results)} found")
+        print_results("keyword", keyword_search(conn, question))
+        print_results("typo", typo_search(conn, question))
