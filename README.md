@@ -16,9 +16,15 @@ It's still early, so there isn't much to try yet. It uses stock data from a real
 
 ## Results so far
 
-Before trying to improve anything, I wanted to know how well plain search by meaning does. I test it on 34 questions, including Hindi names, typos and recipes.
+I test search on 34 questions, including typos, recipes and items people know by another name. I look at two numbers. Recall@5 is how many of the right products show up in the top 5. MRR is how high up the first right one is, and 1.0 would mean it's always first.
 
-Right now it scores 0.636 on recall@5, which means it finds about 64% of the right products it could fit in its top 5. Its MRR is 0.627. That measures how high the first right product shows up, and 1.0 would mean it's always at the top.
+I started with search by meaning only, which got 0.636 for recall@5 and 0.627 for MRR.
+
+Then I added two more searches, one that matches exact words and one that handles spelling mistakes, and merged all three. That got recall@5 up to 0.693 and MRR up to 0.691. It's only 34 questions, so I don't want to read too much into it, but it did get better.
+
+Matching exact words did badly on its own (0.147 for both). It needs every word in the question to be in the product name, so it found nothing at all for 29 of the 34.
+
+The biggest problem right now is when someone uses a different name for an item than the store does. The merged search got none of those 8 questions right. Next I'm going to add a list of names that mean the same thing and see if that helps.
 
 I haven't scored questions about things the store doesn't sell yet, and I've kept another 20 questions aside for a final check.
 
