@@ -3,10 +3,13 @@ import csv
 from sentence_transformers import SentenceTransformer
 
 from supermarket_rag_system.db import connect
+from supermarket_rag_system.hybrid import hybrid_search
+from supermarket_rag_system.keyword_search import keyword_search, typo_search
 from supermarket_rag_system.metrics import recall_at_5, reciprocal_rank
 from supermarket_rag_system.search import search
 
 QUESTIONS = "data/eval/questions.csv"
+METHODS = ["meaning", "keyword", "typo", "hybrid"]
 
 
 def load_questions(path):
@@ -19,11 +22,21 @@ def load_questions(path):
     return questions
 
 
-def evaluate(conn, model, questions):
+def run_search(method, conn, model, question):
+    if method == "meaning":
+        return search(conn, model, question)
+    if method == "keyword":
+        return keyword_search(conn, question)
+    if method == "typo":
+        return typo_search(conn, question)
+    return hybrid_search(conn, model, question)
+
+
+def evaluate(method, conn, model, questions):
     recalls = []
     ranks = []
     for question, correct in questions:
-        found = [row[0] for row in search(conn, model, question)]
+        found = [row[0] for row in run_search(method, conn, model, question)]
         recalls.append(recall_at_5(found, correct))
         ranks.append(reciprocal_rank(found, correct))
     return sum(recalls) / len(recalls), sum(ranks) / len(ranks)
@@ -31,11 +44,10 @@ def evaluate(conn, model, questions):
 
 if __name__ == "__main__":
     questions = load_questions(QUESTIONS)
+    print(f"questions scored: {len(questions)}")
 
     with connect() as conn:
         model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
-        recall, mrr = evaluate(conn, model, questions)
-
-    print(f"questions scored: {len(questions)}")
-    print(f"recall@5: {recall:.3f}")
-    print(f"MRR: {mrr:.3f}")
+        for method in METHODS:
+            recall, mrr = evaluate(method, conn, model, questions)
+            print(f"{method}: recall@5 {recall:.3f}, MRR {mrr:.3f}")
