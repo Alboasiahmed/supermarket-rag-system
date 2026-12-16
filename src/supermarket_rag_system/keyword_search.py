@@ -3,20 +3,20 @@ import sys
 from supermarket_rag_system.db import connect
 
 
-def keyword_search(conn, question):
+def keyword_search(conn, question, limit=5):
     results = conn.execute("""SELECT barcode, name, price_cents, ts_rank(to_tsvector('english', name),
                                 plainto_tsquery('english', %s)) AS score
                                 FROM products WHERE active AND to_tsvector('english', name) @@ plainto_tsquery('english', %s)
                                 ORDER BY score DESC, barcode
-                                LIMIT 5""",(question, question)).fetchall()
+                                LIMIT %s""", (question, question, limit)).fetchall()
     return results
 
-def typo_search(conn, question):
+def typo_search(conn, question, limit=5):
     results = conn.execute("""SELECT barcode, name, price_cents, strict_word_similarity(%s, name) AS score
                                 FROM products
                                 WHERE active AND strict_word_similarity(%s, name) > 0.3
                                 ORDER BY score DESC, barcode
-                                LIMIT 5""", (question, question)).fetchall()
+                                LIMIT %s""", (question, question, limit)).fetchall()
     return results
 
 def print_results(title, results):

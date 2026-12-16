@@ -5,13 +5,13 @@ from sentence_transformers import SentenceTransformer
 from supermarket_rag_system.db import connect
 
 
-def search(conn, model, question):
+def search(conn, model, question, limit=5):
     question_embedding = model.encode(question)
     question_embedding = question_embedding.tolist()
     results = conn.execute("""SELECT barcode, name, price_cents, embedding <=> %s::vector AS distance
                                 FROM products WHERE active
                                 ORDER BY distance
-                                LIMIT 5""",(question_embedding,)).fetchall()
+                                LIMIT %s""", (question_embedding, limit)).fetchall()
     return results
 
 
