@@ -1,6 +1,11 @@
+import csv
+import re
+
 from sentence_transformers import SentenceTransformer
 
 from supermarket_rag_system.db import connect
+
+SYNONYMS = "docs/synonyms.csv"
 
 
 def retrieve_products(conn):
@@ -17,13 +22,45 @@ def write_back_products(conn, embeddings, barcodes):
         cur.executemany(sql, pairs)
 
 
+def load_synonyms(path):
+    groups = []
+    with open(path, encoding="utf-8", newline="") as file:
+        for row in csv.reader(file):
+            if row:
+                groups.append(row)
+    return groups
+
+
+def synonyms_for(name, groups):
+    name = name.lower()
+    found = []
+    for group in groups:
+        for word in group:
+            if re.search(rf"\b{re.escape(word)}\b", name):
+                for other in group:
+                    if other != word and other not in found:
+                        found.append(other)
+                break
+    return found
+
+
+def product_text(name, category, synonyms):
+    parts = [name]
+    if category:
+        parts.append(category)
+    if synonyms:
+        parts.append(", ".join(synonyms))
+    return ". ".join(parts)
+
+
 def embed_products(products):
+    groups = load_synonyms(SYNONYMS)
 
     names = []
     barcodes = []
 
     for n in products:
-        names.append(n[1])
+        names.append(product_text(n[1], "", synonyms_for(n[1], groups)))
         barcodes.append(n[0])
 
     model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
