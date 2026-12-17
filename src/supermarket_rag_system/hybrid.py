@@ -3,6 +3,7 @@ import sys
 from sentence_transformers import SentenceTransformer
 
 from supermarket_rag_system.db import connect
+from supermarket_rag_system.embedding import SYNONYMS, expand_question, load_synonyms
 from supermarket_rag_system.keyword_search import keyword_search, typo_search
 from supermarket_rag_system.search import search
 
@@ -15,8 +16,9 @@ def merge(lists):
     return sorted(scores, key=scores.get, reverse=True)
 
 def hybrid_search(conn, model, question, limit=5):
+    groups = load_synonyms(SYNONYMS)
     results = [
-        search(conn, model, question, limit=20),
+        search(conn, model, expand_question(question, groups), limit=20),
         keyword_search(conn, question, limit=20),
         typo_search(conn, question, limit=20),
     ]

@@ -53,14 +53,20 @@ def product_text(name, category, synonyms):
     return ". ".join(parts)
 
 
+def expand_question(question, groups):
+    extras = synonyms_for(question, groups)
+    if not extras:
+        return question
+    return question + " " + " ".join(extras)
+
+
 def embed_products(products):
-    groups = load_synonyms(SYNONYMS)
 
     names = []
     barcodes = []
 
     for n in products:
-        names.append(product_text(n[1], "", synonyms_for(n[1], groups)))
+        names.append(n[1])
         barcodes.append(n[0])
 
     model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")

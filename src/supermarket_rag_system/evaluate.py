@@ -3,6 +3,7 @@ import csv
 from sentence_transformers import SentenceTransformer
 
 from supermarket_rag_system.db import connect
+from supermarket_rag_system.embedding import SYNONYMS, expand_question, load_synonyms
 from supermarket_rag_system.hybrid import hybrid_search
 from supermarket_rag_system.keyword_search import keyword_search, typo_search
 from supermarket_rag_system.metrics import recall_at_5, reciprocal_rank
@@ -24,7 +25,8 @@ def load_questions(path):
 
 def run_search(method, conn, model, question):
     if method == "meaning":
-        return search(conn, model, question)
+        groups = load_synonyms(SYNONYMS)
+        return search(conn, model, expand_question(question, groups))
     if method == "keyword":
         return keyword_search(conn, question)
     if method == "typo":
