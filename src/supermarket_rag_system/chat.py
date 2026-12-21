@@ -1,5 +1,9 @@
-from openai import OpenAI 
+import json
+
 from dotenv import load_dotenv
+from openai import OpenAI
+
+from supermarket_rag_system.hybrid import hybrid_search
 
 MODEL = "gpt-5.4-nano"
 
@@ -35,7 +39,15 @@ def ask_openai(question, products):
         )
     return result.choices[0].message.content
 
+def answer(conn, model, ask, question):
+    products = hybrid_search(conn, model, question)
+    text = ask(question, products)
+    data = json.loads(text)
 
-if __name__ == "__main__":
-    fake = [("111", "BASMATI RICE 10LB", 1999), ("222", "JEERA 100G", 249)]
-    print(ask_openai("do you have cumin", fake))
+    return {
+        "reply": data["reply"],
+        "products": [
+            {"barcode": barcode, "name": name, "price": price_cents / 100}
+            for barcode, name, price_cents in products
+        ],
+    }
