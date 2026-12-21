@@ -5,10 +5,12 @@ description = "Answers shoppers' questions about a grocery store's products"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.168.3",
     "openai>=3.72.0",
     "psycopg[binary]>=3.3.9",
     "python-dotenv>=1.2.4",
     "sentence-transformers>=6.3.0",
+    "uvicorn>=0.58.0",
 ]
 
 [project.scripts]
