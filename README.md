@@ -24,7 +24,11 @@ Then I added two more searches, one that matches exact words and one that handle
 
 Matching exact words did badly on its own (0.147 for both). It needs every word in the question to be in the product name, so it found nothing at all for 29 of the 34.
 
-The biggest problem right now is when someone uses a different name for an item than the store does. The merged search got none of those 8 questions right. Next I'm going to add a list of names that mean the same thing and see if that helps.
+The biggest problem then was when someone used a different name for an item than the store does. The merged search got none of those 8 questions right, so I wrote a list of names that mean the same thing.
 
-I haven't scored questions about things the store doesn't sell yet, and I've kept another 20 questions aside for a final check.
+My first try added those names to the products, and it made things worse: the merged search dropped to 0.675 and 0.676. When I looked into it, a few things had gone wrong. Lots of products got extra words, which watered down their short names, and some additions were just wrong. Makki atta is corn flour, but it was being labelled wheat flour.
+
+So I put the products back the way they were and add the extra names to the question instead. That got the merged search to 0.764 for recall@5 and 0.789 for MRR, the best so far. I should be upfront that I added some names after seeing which questions were failing, so these scores are probably a bit kind.
+
+I haven't scored questions about things the store doesn't sell yet, and I've kept another 20 questions aside for a final check. They'll show whether the gain holds up. I also planned to add reranking and product categories, but left them out so I could finish the chatbot in time.
 
