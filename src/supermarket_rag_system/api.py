@@ -2,8 +2,8 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 from sentence_transformers import SentenceTransformer
 
+from supermarket_rag_system.chat import answer, ask_openai
 from supermarket_rag_system.db import connect
-from supermarket_rag_system.hybrid import hybrid_search
 
 app = FastAPI()
 
@@ -21,8 +21,4 @@ def get_model():
 @app.post("/chat")
 def chat(body: Message):
     with connect() as conn:
-        result = hybrid_search(conn, get_model(), body.question)
-        return [
-            {"barcode": barcode, "name": name, "price": price_cents / 100}
-            for barcode, name, price_cents in result
-            ]
+        return answer(conn, get_model(), ask_openai, body.question)
