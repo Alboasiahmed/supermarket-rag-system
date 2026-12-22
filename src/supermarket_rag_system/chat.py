@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+import time
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -9,8 +10,10 @@ from supermarket_rag_system.hybrid import hybrid_search
 
 logger = logging.getLogger(__name__)
 
-MODEL = "gpt-5.4-nano"
+MODEL = "gpt-5.4-mini"
 STORE_INFO = "docs/store_info.md"
+CANDIDATES = 20  # products the model can choose from
+SHOWN = 5  # most products a shopper sees
 
 SYSTEM_PROMPT = """You help shoppers at a grocery store.
 Use only the products listed in the message.
@@ -42,7 +45,8 @@ def build_messages(question, products):
         lines.append(f"{barcode} : {name}")
 
     product_list = "\n".join(lines)
-    system_text = f"{SYSTEM_PROMPT}\nStore facts:\n{load_store_info()}"
+    today = time.strftime("%A")
+    system_text = f"{SYSTEM_PROMPT}\nToday is {today}.\nStore facts:\n{load_store_info()}"
 
     return [
         {"role": "system", "content": system_text},
@@ -93,7 +97,7 @@ def answer(conn, model, ask, question):
     cheapest = wants_cheapest(question)
 
     if max_price is None and not cheapest:
-        products = hybrid_search(conn, model, question)
+        products = hybrid_search(conn, model, question, limit=CANDIDATES)
     else:
         limit = 20
         if max_price is not None:
@@ -103,7 +107,7 @@ def answer(conn, model, ask, question):
             found = [row for row in found if row[2] <= max_price]
         if cheapest:
             found = sorted(found, key=get_price)
-        products = found[:5]
+        products = found[:CANDIDATES]
 
     asked = question
     if max_price is not None:
@@ -125,7 +129,7 @@ def answer(conn, model, ask, question):
         "reply": reply,
         "products": [
             {"barcode": barcode, "name": name, "price": price_cents / 100}
-            for barcode, name, price_cents in chosen
+            for barcode, name, price_cents in chosen[:SHOWN]
         ],
     }
 
