@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import re
 import time
 
@@ -11,9 +12,12 @@ from supermarket_rag_system.hybrid import hybrid_search
 logger = logging.getLogger(__name__)
 
 MODEL = "gpt-5.4-mini"
+INPUT_PRICE = 0.75 
+OUTPUT_PRICE = 4.50
 STORE_INFO = "docs/store_info.md"
 CANDIDATES = 20  # products the model can choose from
 SHOWN = 5  # most products a shopper sees
+USAGE = "data/usage.csv"
 
 SYSTEM_PROMPT = """You help shoppers at a grocery store.
 Use only the products listed in the message.
@@ -57,11 +61,14 @@ def build_messages(question, products):
 def ask_openai(question, products):
     load_dotenv()
     client = OpenAI()
+    start = time.perf_counter()
     result = client.chat.completions.create(
         model=MODEL,
         messages=build_messages(question, products),
         response_format={"type": "json_object"},
         )
+    seconds = time.perf_counter() - start
+    save_usage(seconds, result.usage.prompt_tokens, result.usage.completion_tokens)
     return result.choices[0].message.content
 
 PRICE_LIMIT = re.compile(
@@ -139,3 +146,12 @@ def pick_products(products, ids):
         if row[0] in ids:
             chosen.append(row)
     return chosen
+
+def count_cost(input_tokens, output_tokens):
+    return (input_tokens * INPUT_PRICE + output_tokens * OUTPUT_PRICE) / 1_000_000
+
+def save_usage(seconds, input_tokens, output_tokens):
+    os.makedirs("data", exist_ok=True)
+    cost = count_cost(input_tokens, output_tokens)
+    with open(USAGE, "a") as file:
+        file.write(f"{seconds:.2f},{input_tokens},{output_tokens},{cost:.6f}\n")
