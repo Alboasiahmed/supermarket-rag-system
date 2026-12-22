@@ -103,3 +103,7 @@ def test_cheapest_puts_low_price_first(monkeypatch):
 
     assert result["products"][0]["barcode"] == "222"
     assert result["products"][1]["barcode"] == "111"
+
+def test_count_cost():
+    assert chat.count_cost(1_000_000, 0) == 0.75
+    assert chat.count_cost(0, 1_000_000) == 4.50
