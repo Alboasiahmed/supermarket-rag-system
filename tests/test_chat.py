@@ -24,6 +24,12 @@ def test_messages_include_store_facts():
     assert "Store facts" in messages[0]["content"]
 
 
+def test_messages_include_today():
+    messages = chat.build_messages("what time do you close", PRODUCTS)
+
+    assert "Today is" in messages[0]["content"]
+
+
 def fake_search(conn, model, question, limit=5):
     return PRODUCTS
 
@@ -39,6 +45,18 @@ def test_fallback_when_model_fails(monkeypatch):
 
     assert result["reply"] == "Here is what I found"
     assert len(result["products"]) == 2
+
+
+def many_products(conn, model, question, limit=5):
+    return PRODUCTS * 5
+
+
+def test_never_shows_more_than_five(monkeypatch):
+    monkeypatch.setattr(chat, "hybrid_search", many_products)
+
+    result = chat.answer(None, None, broken_ask, "jeera")
+
+    assert len(result["products"]) == 5
 
 
 def test_finds_price_limit():
