@@ -44,4 +44,6 @@ The first version passed 22 of 30. The current one passes 25, and 29 of the 30 r
 
 It still makes mistakes. It sometimes adds a product that's close but not quite right, and it struggles with things a product name doesn't say, like whether a pickle is mild. It can also give a different answer to the same question.
 
+## Speed and cost
 
+I timed the same 30 questions on my laptop, asking one at a time. An answer took 1.46 seconds on average, and the slowest took 2.76. It cost about 8 cents per 100 questions, using OpenAI's prices in December 2026.
