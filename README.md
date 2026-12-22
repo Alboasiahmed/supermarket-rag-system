@@ -28,7 +28,20 @@ The biggest problem then was when someone used a different name for an item than
 
 My first try added those names to the products, and it made things worse: the merged search dropped to 0.675 and 0.676. When I looked into it, a few things had gone wrong. Lots of products got extra words, which watered down their short names, and some additions were just wrong. Makki atta is corn flour, but it was being labelled wheat flour.
 
-So I put the products back the way they were and add the extra names to the question instead. That got the merged search to 0.764 for recall@5 and 0.789 for MRR, the best so far. I should be upfront that I added some names after seeing which questions were failing, so these scores are probably a bit kind.
+So I put the products back the way they were and add the extra names to the question instead. That got the merged search to 0.764 for recall@5 and 0.789 for MRR. A few more names later took it to 0.775 and 0.819, the best so far. I should be upfront that I added some names after seeing which questions were failing, so these scores are probably a bit kind.
 
-I haven't scored questions about things the store doesn't sell yet, and I've kept another 20 questions aside for a final check. They'll show whether the gain holds up. I also planned to add reranking and product categories, but left them out so I could finish the chatbot in time.
+I've kept another 20 questions aside for a final check. They'll show whether the gain holds up. I also planned to add reranking and product categories, but left them out so I could finish the chatbot in time.
+
+## How good are the answers?
+
+Finding the right products is only half of it, because the chatbot still has to pick from them and write a reply. So I ran 30 questions through the whole thing and had each answer marked twice: were the products right, and was the reply true? An answer only passes if both are.
+
+The first version passed 22 of 30. The current one passes 25, and 29 of the 30 replies were true. This is what I tried:
+
+- **Stricter instructions for the model** didn't help (21 of 30), so I took them out.
+- **More names for the same item and a stronger model** got it to 27. The first model kept offering a different brand when the one asked for wasn't in stock.
+- **Letting the model choose from 20 products instead of 5** brought it down to 25, but I kept it. The chatbot was often missing things the store does sell, and that happened far less. On 15 new questions, it went from about 11.5 right to 14.
+
+It still makes mistakes. It sometimes adds a product that's close but not quite right, and it struggles with things a product name doesn't say, like whether a pickle is mild. It can also give a different answer to the same question.
+
 
