@@ -23,3 +23,5 @@ data/
 .ruff_cache/
 .cache/
 models/
+# Editor settings
+.vscode/
