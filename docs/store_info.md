@@ -16,3 +16,7 @@ Hours may differ on public holidays.
 
 ## Delivery
 - We don't offer delivery.
+
+## What we sell
+- Food: rice, flour, dals, spices, ghee, cooking oil, pickles, snacks, biscuits, sweets, noodles, frozen food, dairy, tea and drinks.
+- Some home items, such as soap, toothpaste and incense.
