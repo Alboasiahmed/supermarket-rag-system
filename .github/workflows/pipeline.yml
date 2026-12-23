@@ -1,0 +1,47 @@
+name: pipeline
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: grocery
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: grocery
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U grocery"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://grocery:test@127.0.0.1:5432/grocery
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run python -m supermarket_rag_system.apply_schema
+      - run: uv run pytest
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/alboasiahmed/supermarket-rag-system:latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: docker build -t $IMAGE .
+      - run: docker push $IMAGE
