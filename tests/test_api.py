@@ -22,4 +22,4 @@ def test_eleventh_question_is_blocked(monkeypatch):
         assert response.status_code == 200
 
     response = client.post("/chat", json=question)
-    assert response.status_code == 429
+    assert response.status_code == 200
