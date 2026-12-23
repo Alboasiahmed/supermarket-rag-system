@@ -1,12 +1,17 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from pydantic import BaseModel, Field
 from sentence_transformers import SentenceTransformer
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
 from supermarket_rag_system.chat import answer, ask_openai
 from supermarket_rag_system.db import connect
 
+limiter = Limiter(key_func=get_remote_address)
 app = FastAPI()
-
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 class Message(BaseModel):
     question: str = Field(max_length=300)
 
@@ -19,6 +24,7 @@ def get_model():
     return model
 
 @app.post("/chat")
-def chat(body: Message):
+@limiter.limit("10/minute")
+def chat(request: Request, body: Message):
     with connect() as conn:
         return answer(conn, get_model(), ask_openai, body.question)
