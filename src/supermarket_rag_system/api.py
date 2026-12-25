@@ -9,7 +9,15 @@ from slowapi.util import get_remote_address
 from supermarket_rag_system.chat import answer, ask_openai
 from supermarket_rag_system.db import connect
 
-limiter = Limiter(key_func=get_remote_address)
+
+def get_visitor_ip(request: Request):
+    # CloudFront sends the visitor's address as ip:port. The port can change, so drop it.
+    address = request.headers.get("CloudFront-Viewer-Address")
+    if address is None:
+        return get_remote_address(request)
+    return address.rsplit(":", 1)[0]
+
+limiter = Limiter(key_func=get_visitor_ip)
 app = FastAPI()
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
