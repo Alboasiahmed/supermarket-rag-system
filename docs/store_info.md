@@ -1,7 +1,7 @@
 # Store information
 
 ## Opening hours
-- Monday: 10 am to 6 pm
+- Monday: 10 am to 7 pm
 - Tuesday: 10 am to 7 pm
 - Wednesday: 10 am to 7 pm
 - Thursday: 10 am to 7 pm
