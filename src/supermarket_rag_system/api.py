@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -11,11 +13,14 @@ from supermarket_rag_system.db import connect
 
 
 def get_visitor_ip(request: Request):
-    # CloudFront sends the visitor's address as ip:port. The port can change, so drop it.
-    address = request.headers.get("CloudFront-Viewer-Address")
-    if address is None:
+    # Azure adds the visitor's address to the end. Visitors can fake the earlier ones.
+    addresses = request.headers.get("X-Forwarded-For")
+    if addresses is None:
         return get_remote_address(request)
-    return address.rsplit(":", 1)[0]
+    return addresses.split(",")[-1].strip()
+
+# The website that is allowed to call this API
+WEBSITE_URL = os.getenv("WEBSITE_URL", "http://127.0.0.1:5500")
 
 limiter = Limiter(key_func=get_visitor_ip)
 app = FastAPI()
@@ -23,7 +28,7 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5500"],
+    allow_origins=[WEBSITE_URL],
     allow_methods=["POST"],
     allow_headers=["Content-Type"],
 )
