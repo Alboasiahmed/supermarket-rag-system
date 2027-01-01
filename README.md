@@ -1,5 +1,7 @@
 # Grocery Shopping Assistant
 
+**[Try the live demo](https://swagat-website.alboasiahmed.workers.dev)**: open the site and choose "Ask the store". The first answer can take about 20 seconds if nobody has used it for a while.
+
 ## The problem
 
 Shoppers often want to check something before visiting a grocery store: do they sell it, what does it cost, what can I use instead? Finding out usually means calling or going in, and staff end up answering the same questions again and again.
